@@ -50,8 +50,8 @@ dev = [
 [project.urls]
 Homepage      = "https://checkmaxapp.com"
 Documentation = "https://checkmaxapp.com/api"
-Repository    = "https://github.com/checkmax/checkmax-phone-utils"
-Issues        = "https://github.com/checkmax/checkmax-phone-utils/issues"
+Repository    = "https://github.com/checkmaxapp/checkmax-phone-utils"
+Issues        = "https://github.com/checkmaxapp/checkmax-phone-utils/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["checkmax_phone_utils"]
