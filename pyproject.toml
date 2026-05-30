@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "checkmax-phone-utils"
+version = "0.1.0"
+description = "Phone validation utilities. Companion library to CheckMaxApp service for MAX messenger."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "CheckMax Team", email = "dev@checkmaxapp.com" },
+]
+maintainers = [
+    { name = "CheckMax Team", email = "dev@checkmaxapp.com" },
+]
+keywords = [
+    "phone",
+    "validation",
+    "libphonenumber",
+    "e164",
+    "checkmaxapp",
+    "max-messenger",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Telephony",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "phonenumbers>=8.13",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.urls]
+Homepage      = "https://checkmaxapp.com"
+Documentation = "https://checkmaxapp.com/api"
+Repository    = "https://github.com/checkmax/checkmax-phone-utils"
+Issues        = "https://github.com/checkmax/checkmax-phone-utils/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["checkmax_phone_utils"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
