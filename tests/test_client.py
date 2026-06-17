@@ -48,7 +48,7 @@ def _patch_urlopen(monkeypatch, *, payload=None, http_error=None):
 
 
 def test_health_no_auth(monkeypatch):
-    cap = _patch_urlopen(monkeypatch, payload={"status": "ok", "pool_active": 87})
+    cap = _patch_urlopen(monkeypatch, payload={"status": "ok"})
     client = CheckMaxClient(api_key="mxk_test")
     out = client.health()
     assert out["status"] == "ok"

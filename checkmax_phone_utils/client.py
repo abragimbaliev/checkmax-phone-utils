@@ -92,7 +92,7 @@ class CheckMaxClient:
     # ---- Endpoints -----------------------------------------------------
 
     def health(self) -> dict[str, Any]:
-        """``GET /health`` — service health (no auth). Returns pool status."""
+        """``GET /health`` — service liveness for monitoring (no auth)."""
         return self._request("GET", "/health", auth=False)
 
     def balance(self) -> dict[str, Any]:

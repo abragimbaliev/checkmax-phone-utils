@@ -196,9 +196,6 @@ components:
         status:
           type: string
           example: ok
-        pool_active:
-          type: integer
-          example: 87
         timestamp:
           type: string
           format: date-time
