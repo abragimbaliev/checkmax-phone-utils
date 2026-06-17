@@ -1,6 +1,6 @@
 # checkmax-phone-utils
 
-[![PyPI 0.1.0](https://img.shields.io/badge/PyPI-0.1.0-blue.svg)](https://pypi.org/project/checkmax-phone-utils/)
+[![PyPI 0.2.0](https://img.shields.io/badge/PyPI-0.2.0-blue.svg)](https://pypi.org/project/checkmax-phone-utils/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CheckMaxApp](https://img.shields.io/badge/Powered_by-CheckMaxApp-orange.svg)](https://checkmaxapp.com)
@@ -9,8 +9,8 @@ A small, focused Python toolkit for phone-number **format validation**,
 **E.164 normalization**, and an **optional API client** for the
 [CheckMaxApp](https://checkmaxapp.com) service. Built on top of Google's
 [libphonenumber](https://github.com/google/libphonenumber) (Python port).
-Use it as a drop-in helper in your own code, or as the client library
-for the upcoming CheckMaxApp REST API.
+Use it as a drop-in helper in your own code, or as the official client
+library for the live CheckMaxApp REST API.
 
 > **Powered by [CheckMaxApp](https://checkmaxapp.com) — phone validation
 > service for the MAX messenger.** This library handles *format* and
@@ -41,7 +41,7 @@ is_mobile("+79161234567")                # True
 | `is_mobile(e164)`                      | True if the number is mobile (or mobile-or-fixed). |
 | `detect_region(raw)`                   | Return ISO 3166-1 alpha-2 region of an international number. |
 | `clean(raw)`                           | Strip everything that is not a digit or leading `+`. |
-| `CheckMaxClient(api_key).check_number` | (stub) Will check whether a number is registered on MAX, once the API is public. |
+| `CheckMaxClient(api_key).check([...])` | Verify numbers via the REST API — registration status + public name. |
 
 Full reference: see the docstrings — every public function has examples
 and edge-case notes.
@@ -78,17 +78,24 @@ Detect the ISO region from an international-format number (with `+` or
 
 ### `CheckMaxClient(api_key: str)`
 
-Placeholder client for the upcoming
-[CheckMaxApp REST API](https://checkmaxapp.com/api). Calls currently
-return `{"status": "unavailable", ...}` until the API is public.
+Official client for the [CheckMaxApp REST API](https://checkmaxapp.com/api).
+Get an API key from the CheckMaxApp Telegram bot. Methods: `health()`,
+`balance()`, `usage()`, `check(phones)`, `batch_create(phones)`,
+`batch_status(id)`, `batch_download(id)`. Raises `AuthError` (401) and
+`InsufficientBalanceError` (402).
 
 ```python
 from checkmax_phone_utils import CheckMaxClient
 
-client = CheckMaxClient(api_key="REPLACE_WHEN_API_LIVE")
-client.check_number("+79161234567")
-# {'error': 'API not yet public, ...', 'status': 'unavailable', 'phone': '+79161234567'}
+client = CheckMaxClient(api_key="mxk_...")
+client.check(["79001234567"])
+# [{'phone': '79001234567', 'status': 'registered',
+#   'first_name': 'Ivan', 'last_name': 'Petrov'}]
 ```
+
+The full machine-readable schema lives at
+[`openapi/checkmax-api.openapi.yaml`](openapi/checkmax-api.openapi.yaml)
+(OpenAPI 3.0) — also published to the API directories.
 
 ## Examples
 
@@ -103,11 +110,10 @@ The [`examples/`](examples) directory contains runnable scripts:
 
 ## Roadmap
 
-- v0.1 — format validation, E.164 normalization, stub client (current).
-- v0.2 — async client, retries, structured errors when the public API
-  ships.
-- v0.3 — batch endpoint, optional caching, server-side rate-limit
-  awareness.
+- v0.1 — format validation, E.164 normalization, stub client.
+- v0.2 — live REST client (check / batch / balance / usage), structured
+  errors, OpenAPI 3.0 spec (current).
+- v0.3 — async client, retries, optional caching.
 - v0.4 — type stubs on PyPI, CLI entry point (`checkmax phone <num>`).
 
 ## Development

@@ -1,0 +1,271 @@
+openapi: 3.0.3
+info:
+  title: CheckMaxApp Phone Verification API
+  version: "1.0.0"
+  description: >-
+    REST API to validate phone numbers and verify whether they are registered
+    on the MAX messenger, returning the public profile name when available.
+    Built for anti-fraud, contact-list hygiene and CRM enrichment. JSON in,
+    JSON out. Single synchronous checks or asynchronous batches up to 1M
+    numbers. Authenticated with an API key in the `X-API-Key` header.
+  termsOfService: https://checkmaxapp.com/legal/terms
+  contact:
+    name: CheckMaxApp
+    url: https://checkmaxapp.com
+    email: dev@checkmaxapp.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+externalDocs:
+  description: Full API documentation
+  url: https://checkmaxapp.com/api
+servers:
+  - url: https://api.maxcheck.online/v1
+    description: Production
+tags:
+  - name: account
+    description: Health, balance and usage
+  - name: verification
+    description: Phone-number verification
+security:
+  - ApiKeyAuth: []
+paths:
+  /health:
+    get:
+      tags: [account]
+      summary: Service health
+      description: Liveness check for monitoring and status pages. No auth required.
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: Service degraded
+  /balance:
+    get:
+      tags: [account]
+      summary: Account balance and effective price
+      responses:
+        "200":
+          description: Current balance, tier discount and per-check price
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Balance"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /usage:
+    get:
+      tags: [account]
+      summary: Usage counters
+      description: Counts of successfully billed checks per time window.
+      responses:
+        "200":
+          description: Usage counters
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /check:
+    post:
+      tags: [verification]
+      summary: Verify phone numbers (synchronous)
+      description: >-
+        Verify a list of phone numbers and get registration status plus the
+        public profile name when registered. Best for up to ~1000 numbers;
+        use /batch for larger lists. Billed per number at the account's
+        effective price.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckRequest"
+      responses:
+        "200":
+          description: One result per input number, in order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CheckResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+  /batch:
+    post:
+      tags: [verification]
+      summary: Submit an asynchronous batch job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckRequest"
+      responses:
+        "202":
+          description: Batch job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchJob"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/PaymentRequired"
+  /batch/{id}:
+    get:
+      tags: [verification]
+      summary: Batch job status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: job_a3f9c1d2e8b4
+      responses:
+        "200":
+          description: Job status and progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchJob"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Unknown job id
+  /batch/{id}/download:
+    get:
+      tags: [verification]
+      summary: Download finished batch results (CSV)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: job_a3f9c1d2e8b4
+      responses:
+        "200":
+          description: CSV with one row per number
+          content:
+            text/csv:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Job not finished yet
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: >-
+        Personal API key (`mxk_` + 64 hex chars), issued and rotated via the
+        CheckMaxApp Telegram bot. Send only in this header.
+  responses:
+    Unauthorized:
+      description: API key missing, malformed or revoked
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    PaymentRequired:
+      description: Key valid but balance too low (nothing is charged)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        pool_active:
+          type: integer
+          example: 87
+        timestamp:
+          type: string
+          format: date-time
+    Balance:
+      type: object
+      properties:
+        balance:
+          type: string
+          example: "55.82"
+        currency:
+          type: string
+          example: USD
+        tier_discount_pct:
+          type: integer
+          example: 30
+        price_per_check:
+          type: string
+          example: "0.0035"
+    CheckRequest:
+      type: object
+      required: [phones]
+      properties:
+        phones:
+          type: array
+          items:
+            type: string
+          example: ["79001234567", "79007654321"]
+    CheckResult:
+      type: object
+      properties:
+        phone:
+          type: string
+          example: "79001234567"
+        status:
+          type: string
+          enum: [registered, not_found, error]
+          example: registered
+        first_name:
+          type: string
+          nullable: true
+          example: Ivan
+        last_name:
+          type: string
+          nullable: true
+          example: Petrov
+    BatchJob:
+      type: object
+      properties:
+        id:
+          type: string
+          example: job_a3f9c1d2e8b4
+        status:
+          type: string
+          enum: [queued, processing, done, failed]
+          example: processing
+        total:
+          type: integer
+          example: 5000
+        processed:
+          type: integer
+          example: 1280
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: insufficient balance
+        status:
+          type: integer
+          example: 402
