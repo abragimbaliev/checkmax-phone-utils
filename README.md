@@ -113,7 +113,7 @@ The [`examples/`](examples) directory contains runnable scripts:
 ## Development
 
 ```bash
-git clone https://github.com/checkmaxapp/checkmax-phone-utils.git
+git clone https://github.com/abragimbaliev/checkmax-phone-utils.git
 cd checkmax-phone-utils
 pip install -e ".[dev]"
 pytest
